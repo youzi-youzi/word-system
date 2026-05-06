@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>形近词学案 · 昵称登录 | 双版下载</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #eef2ff;
+            margin: 0;
+            padding: 16px;
+            min-height: 100vh;
+        }
+        .app-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .login-card, .main-card {
+            background: white;
+            border-radius: 32px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .login-header h2 {
+            margin: 0;
+            color: #1e293b;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #334155;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+            font-size: 1rem;
+        }
+        .btn {
+            background: #1e293b;
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            text-align: center;
+            width: 100%;
+        }
+        .btn-outline {
+            background: white;
+            border: 1px solid #1e293b;
+            color: #1e293b;
+        }
+        .btn-success { background: #059669; }
+        .btn-sm { padding: 6px 14px; font-size: 0.8rem; width: auto; }
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .progress-bar {
+            background: #e2e8f0;
+            border-radius: 20px;
+            height: 10px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+        .progress-fill {
+            background: #10b981;
+            height: 100%;
+            width: 0%;
+        }
+        .question-list {
+            background: #f9f9fc;
+            border-radius: 24px;
+            padding: 12px 16px;
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 16px;
+        }
+        .question-item {
+            border-bottom: 1px solid #e2edf2;
+            padding: 16px 0;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 10px;
+        }
+        .option-radio {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+        }
+        .result-detail {
+            background: #fef9e3;
+            border-left: 4px solid #f59e0b;
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .correct-highlight { color: #059669; font-weight: bold; }
+        .wrong-highlight { color: #dc2626; font-weight: bold; }
+        .option-meaning-list {
+            font-size: 0.7rem;
+            color: #333;
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-top: 1px dashed #ccc;
+            padding-top: 6px;
+        }
+        .option-meaning-item {
+            background: #f0f0f0;
+            padding: 2px 8px;
+            border-radius: 16px;
+        }
+        .info-text {
+            background: #f0f9ff;
+            padding: 10px 14px;
+            border-radius: 20px;
+            color: #1e40af;
+            font-size: 0.8rem;
+            margin: 12px 0;
+        }
+        .history-item {
+            background: #f8fafc;
+            padding: 10px 16px;
+            border-radius: 24px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .history-badge {
+            font-size: 0.7rem;
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            .print-area, .print-area * { visibility: visible; }
+            .print-area { position: absolute; top: 0; left: 0; width: 100%; padding: 20px; background: white; }
+            .no-print { display: none !important; }
+        }
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .login-card, .main-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appRoot"></div>
+
+<script>
+    // --------------------------------------------------------------
+    // 完整形近词库 (基于最终修正版 + 考研易混词)
+    // --------------------------------------------------------------
+    const similarGroups = [
+        { words: { "quite": "相当", "quiet": "安静的" } },
+        { words: { "principal": "校长/主要的", "principle": "原则" } },
+        { words: { "affect": "影响(动词)", "effect": "结果/影响(名词)" } },
+        { words: { "implicit": "含蓄的", "explicit": "明白的" } },
+        { words: { "adapt": "适应", "adopt": "采用", "adept": "内行" } },
+        { words: { "dessert": "甜食", "desert": "沙漠/抛弃", "dissert": "写论文" } },
+        { words: { "angel": "天使", "angle": "角度" } },
+        { words: { "pat": "轻拍", "tap": "轻打", "slap": "掌击", "rap": "敲打" } },
+        { words: { "dairy": "牛奶厂", "diary": "日记" } },
+        { words: { "decent": "正经的", "descent": "下降/血统(名词)", "descend": "下降/降临（动词)" } },
+        { words: { "contend": "奋斗/斗争", "content": "内容/满足的" } },
+        { words: { "sweet": "甜的", "sweat": "汗水" } },
+        { words: { "altar": "祭坛", "alter": "改变" } },
+        { words: { "later": "后来", "latter": "后者", "latest": "最近的", "lately": "最近" } },
+        { words: { "assent": "同意", "ascent": "上升", "accent": "口音" } },
+        { words: { "champion": "冠军", "champagne": "香槟酒", "campaign": "战役" } },
+        { words: { "costume": "服装", "custom": "习惯" } },
+        { words: { "extensive": "广泛的", "intensive": "集中的/深刻的" } },
+        { words: { "baron": "男爵", "barren": "贫瘠的", "barn": "谷仓" } },
+        { words: { "aural": "听觉的", "oral": "口头的" } },
+        { words: { "beam": "梁/光束", "bean": "豆", "been": "be的过去分词" } },
+        { words: { "abroad": "国外", "aboard": "上(船/飞机)" } },
+        { words: { "precede": "领先", "proceed": "进行/继续" } },
+        { words: { "clash": "撞击声", "crash": "坠毁/碰撞", "crush": "压碎" } },
+        { words: { "pray": "祈祷", "prey": "猎物" } },
+        { words: { "compliment": "赞美", "complement": "补充" } },
+        { words: { "chicken": "鸡", "kitchen": "厨房" } },
+        { words: { "contact": "接触", "contract": "合同", "contrast": "对照" } },
+        { words: { "monkey": "猴子", "donkey": "驴" } },
+        { words: { "council": "议会", "counsel": "忠告", "consul": "领事" } },
+        { words: { "crow": "乌鸦", "crown": "王冠", "clown": "小丑", "cow": "牛" } },
+        { words: { "chore": "家务活", "chord": "和弦", "cord": "细绳" } },
+        { words: { "cite": "引用", "site": "场所", "sight": "视觉" } },
+        { words: { "confirm": "确认", "conform": "使顺从" } },
+        { words: { "latitude": "纬度", "altitude": "高度", "gratitude": "感激" } },
+        { words: { "dose": "一剂药", "doze": "打盹" } },
+        { words: { "immoral": "不道德的", "immortal": "不朽的" } },
+        { words: { "drawn": "draw的过去分词", "drown": "溺水" } },
+        { words: { "lone": "孤独的（客观状态）", "alone": "单独的", "lonely": "寂寞的（主观情感）" } },
+        { words: { "emigrant": "移民(出)", "immigrant": "移民(入)" } },
+        { words: { "mortal": "凡人/终有一死的", "metal": "金属", "mental": "精神的", "medal": "勋章", "model": "模特" } },
+        { words: { "excess": "超过(名词)", "exceed": "超过(动词)", "excel": "擅长" } },
+        { words: { "hotel": "旅店", "hostel": "青年旅社" } },
+        { words: { "scare": "惊吓", "scarce": "缺乏的" } },
+        { words: { "drought": "天旱", "draught": "通风/拖拉/国际跳棋" } },
+        { words: { "inspiration": "灵感", "aspiration": "渴望" } },
+        { words: { "march": "三月/前进", "match": "比赛" } },
+        { words: { "assure": "保证", "ensure": "确保", "insure": "保险" } },
+        { words: { "patent": "专利", "potent": "有力的", "potential": "潜在的" } },
+        { words: { "except": "除……之外", "expect": "期望", "accept": "接受", "excerpt": "摘录", "exempt": "免除" } },
+        { words: { "police": "警察", "policy": "政策", "politics": "政治" } },
+        { words: { "floor": "地板", "flour": "面粉" } },
+        { words: { "protest": "抗议", "protect": "保护" } },
+        { words: { "incident": "事件", "accident": "意外" } },
+        { words: { "require": "需要", "inquire": "询问" } },
+        { words: { "revenge": "报仇", "purpose": "目的", "suppose": "假设", "propose": "建议" } },
+        { words: { "story": "故事", "storey": "楼层" } },
+        { words: { "respect": "尊敬", "aspect": "方面", "inspect": "视察", "suspect": "怀疑" } },
+        { words: { "strike": "打", "stick": "坚持", "strict": "严格的" } },
+        { words: { "expand": "扩张", "expend": "花费", "extend": "延长" } },
+        { words: { "glide": "滑翔", "slide": "滑行", "slip": "滑倒" } },
+        { words: { "commerce": "商业", "commence": "开始" } },
+        { words: { "steal": "偷", "steel": "钢" } },
+        { words: { "through": "通过", "thorough": "彻底的" } },
+        { words: { "strive": "努力", "stride": "大步走" } },
+        { words: { "allusion": "暗示", "illusion": "幻觉", "delusion": "错觉", "elusion": "逃避" } },
+        { words: { "amoral": "与道德无关的", "unmoral": "不道德的", "immoral": "不道德的" } },
+        { words: { "capitol": "大厦(美国国会)", "capital": "首都" } },
+        { words: { "prospect": "前景", "perspective": "透视/观点" } },
+        { words: { "casual": "随便的", "causal": "原因的" } },
+        { words: { "stationery": "文具", "stationary": "固定的" } },
+        { words: { "extend": "延伸", "extent": "长度", "extant": "现存的" } },
+        { words: { "loose": "松的", "lose": "丢失(v.原型)", "loss": "损失(n.)", "lost": "丢失的过去式" } },
+        { words: { "inability": "没能力", "disability": "残疾" } },
+        { words: { "amend": "改正", "emend": "校正" } },
+        { words: { "personnel": "人事", "personal": "个人的" } },
+        { words: { "statue": "塑像", "statute": "法令", "stature": "身长", "status": "地位" } },
+        { words: { "crayon": "蜡笔", "canyon": "山谷" } },
+        { words: { "recent": "最近", "resent": "生气" } },
+        { words: { "widow": "寡妇", "window": "窗户" } },
+        { words: { "phrase": "短语", "phase": "阶段" } },
+        { words: { "socks": "短袜", "stockings": "长筒袜" } },
+        { words: { "mission": "使命", "emission": "散发", "mansion": "大厦", "vision": "视觉" } },
+        { words: { "tax": "税", "taxi": "出租" } },
+        { words: { "definite": "一定的", "infinite": "无限的" } },
+        { words: { "gasp": "上气不接下气", "grasp": "抓住" } },
+        { words: { "grim": "严酷的", "grime": "污点" } },
+        { words: { "delicate": "微妙的", "dedicate": "献身" } },
+        { words: { "source": "水源", "sauce": "酱油", "saucer": "茶托" } },
+        { words: { "idle": "空闲的", "idol": "偶像" } },
+        { words: { "resource": "资源", "recourse": "求援" } },
+        { words: { "induce": "促使", "deduce": "推测", "reduce": "减少", "seduce": "诱使" } },
+        { words: { "stripe": "条纹", "strip": "条", "trip": "旅行" } },
+        { words: { "vocation": "职业", "vacation": "假期", "evocation": "召集", "revocation": "撤回" } },
+        { words: { "lapse": "失误/失效/时间流逝", "elapse": "（专指时间）流逝" } },
+        { words: { "rude": "粗鲁的", "crude": "天然的" } },
+        { words: { "ardor": "热情", "adore": "崇拜", "adorn": "装饰" } },
+        { words: { "sled": "儿童雪橇", "sledge": "雪橇" } },
+        { words: { "area": "区域", "era": "时代" } },
+        { words: { "badge": "徽章", "bandage": "绷带" } },
+        { words: { "resemble": "像/类似(动词)", "assemble": "集合/装配(动词)", "assembly": "集合(名词)" } },
+        { words: { "blade": "刀刃", "bald": "秃的", "bold": "大胆" } },
+        { words: { "assume": "假定", "resume": "恢复", "presume": "推测", "consume": "消耗" } },
+        { words: { "bloom": "开花（观赏性花卉）/花朵(n.)", "blossom": "开花（开花后会结果实）/蓬勃发展" } },
+        { words: { "bosom": "胸口", "blush": "脸红", "flush": "发红" } },
+        { words: { "attain": "达到", "obtain": "获得", "abstain": "放弃" } },
+        { words: { "award": "授予", "reward": "奖赏" } },
+        { words: { "bride": "新娘", "bribe": "贿赂" } },
+        { words: { "baggage": "行李（常见于美式英语）", "luggage": "行李（常见于英式英语）" } },
+        { words: { "growl": "咆哮", "howl": "狼叫" } },
+        { words: { "depress": "使沮丧", "suppress": "镇压", "oppress": "压迫" } },
+        { words: { "chivalry": "骑士精神", "cavalry": "骑兵队" } },
+        { words: { "collar": "领子", "cellar": "地窖" } },
+        { words: { "dime": "一角", "dim": "暗淡的" } },
+        { words: { "vanish": "消失", "evanish": "使消失" } },
+        { words: { "dizzy": "眼花缭乱", "dazzle": "使眼花" } },
+        { words: { "intrude": "入侵", "extrude": "逐出", "detrude": "拖下" } },
+        { words: { "brown": "褐色", "brow": "眼眉", "blow": "打击" } },
+        { words: { "contort": "扭弯", "distort": "弄弯", "retort": "反驳" } },
+        { words: { "bullet": "子弹", "bulletin": "公告" } },
+        { words: { "carton": "纸板盒", "cartoon": "动画" } },
+        { words: { "eminent": "杰出的", "imminent": "逼近的" } },
+        { words: { "decline": "下降", "recline": "放置", "incline": "倾斜" } },
+        { words: { "literacy": "识字/读写能力", "literary": "文学的", "literature": "文学", "literal": "字面意义的" } },
+        { words: { "exclaim": "呼喊", "proclaim": "宣布", "acclaim": "欢呼", "declaim": "朗诵" } },
+        { words: { "median": "中央的", "medium": "媒体" } },
+        { words: { "expel": "驱逐（实物）", "repel": "反击", "impel": "推动", "dispel": "驱散（抽象事物）" } },
+        { words: { "edict": "法令", "indict": "控告" } },
+        { words: { "perfuse": "液洒", "profuse": "浪费的" } },
+        { words: { "rip": "撕", "ripe": "熟的" } },
+        { words: { "reject": "拒绝", "eject": "逐出", "inject": "注射", "deject": "使沮丧" } },
+        { words: { "wench": "绞车", "wrench": "扭伤" } },
+        // ==================== 新增考研形近易混词库 ====================
+        { words: { "abandon": "抛弃，遗弃", "abdomen": "腹，腹部；（昆虫）腹部" } },
+        { words: { "aboard": "在（船、飞机、火车等）上", "abound": "大量存在，有许多；富于，盛产", "abroad": "在国外，到国外", "abrupt": "突然的，意外的；粗鲁的，唐突的" } },
+        { words: { "absorb": "吸收；使并入，纳入", "absurd": "愚蠢的，荒谬的；滑稽可笑的", "abstract": "抽象的，纯概念的 n.摘要，梗概", "abuse": "虐待，凌辱；滥用，妄用" } },
+        { words: { "accent": "口音，腔调，土音；着重点，强调", "accept": "接受，收受；同意，赞成", "access": "n.入口，通道；获得的机会 v.接近，进入", "assess": "评价，评定；估价，估计；征税" } },
+        { words: { "adjacent": "邻近的，毗连的；相邻的", "adjective": "形容词", "adjust": "调整，调节；整理；适应，习惯" } },
+        { words: { "adapt": "适应；调整，使适合", "adopt": "收养；采取，采纳，接受", "adore": "非常喜欢，热爱；爱慕" } },
+        { words: { "advice": "忠告，劝告，建议", "advocate": "拥护，提倡 n.拥护者，提倡者", "adverse": "不利的，有害的", "advent": "出现，到来" } },
+        { words: { "aircraft": "飞机，航空器", "airline": "航线的 n.航空公司", "airport": "航空站" } },
+        { words: { "alien": "陌生的；外国的，", "align": "公开支持，与……结盟", "alike": "adj.相似的，相像的 adv.相似地，相同地", "alive": "活着的；仍然存在的", "allege": "宣称，指控" } },
+        { words: { "ambassador": "大使，使节", "ambiguous": "模棱两可的，有歧义的", "ambitious": "有抱负的，野心勃勃的" } },
+        { words: { "appeal": "n.呼吁，恳求；上诉，申诉 v.呼吁，恳求", "appear": "出现，呈现" } },
+        { words: { "appendix": "阑尾；附录", "appetite": "食欲，胃口；欲望，爱好", "applaud": "鼓掌；称赞", "applause": "鼓掌，掌声" } },
+        { words: { "behalf": "代表；因为，为了……的利益", "behave": "行为，表现" } },
+        { words: { "bleed": "n.流血，出血 v.流血，出血", "blend": "v.混合，调和 n.混合物", "blind": "adj.失明的，盲的 v.使变瞎，使失明 n.窗帘，卷帘 adv.看不清地" } },
+        { words: { "bomb": "v.轰炸，炸毁 n.炸弹", "bond": "n.纽带，联系 v.建立亲密关系", "bone": "n.骨，骨 v.挑刺，剔骨头；施骨肥于 adv.非常，完全地" } },
+        { words: { "bride": "新娘", "brick": "n.砖,砖块 v.用砖墙围起，用砖堵住 adj.似砖的；用砖做的", "bribe": "v.向...行贿；诱哄 n.贿赂；好处", "brief": "adj.短暂的；简短的；很短的 n.指示，任务简介；摘要，概要 v.给……指示", "brisk": "adj.轻快的，生气勃勃的 v.加快" } },
+        { words: { "bulb": "电灯泡", "bulk": "n.主体，大部分 v.使数量显得很大 adj.大批的", "bull": "公牛", "bully": "n.恃强凌弱者，横行霸道者" } },
+        { words: { "clarify": "澄清，阐明", "clarity": "清晰易懂；思路清晰" } },
+        { words: { "calculate": "计算，核算", "circulate": "环流，循环", "speculate": "猜测，推测", "articulate": "v.明确表达，清楚说明 adj.善于表达的" } },
+        { words: { "click": "v.点击；发出咔嗒声 n.短而尖的声音", "clerk": "n.办事员，职员 v.当职员" } },
+        { words: { "commence": "开始，着手", "commerce": "商业，贸易", "commend": "赞扬，赞许", "comment": "n.评论，意见 v.评论" } },
+        { words: { "communism": "共产主义，共产主义理论", "community": "社区，社会" } },
+        { words: { "compress": "压紧，压缩；精简，浓缩 n.敷布", "comprise": "包括,包含", "compose": "组成,构成;作曲" } },
+        { words: { "conceal": "隐匿,隐藏", "concede": "承认;认(输)", "conceive": "构思,设想" } },
+        { words: { "confine": "限制,局限 n.边界,范围", "confirm": "确定,确认" } },
+        { words: { "constant": "持续不断的,经常发生的 n.常数", "constrain": "限制,约束" } },
+        { words: { "contend": "声称,主张", "content": "adj.满足的,满意的,甘愿的 n.目录;所含物,容纳的东西 v.使满意", "contest": "n.比赛,竞赛 v.争辩", "context": "背景,环境" } },
+        { words: { "contract": "n.合同,契约 v.(使)收缩,缩小", "contrary": "adj.相反的,相对的 adv.相反地 n.相反的事实", "contrast": "v.对比,对照 n.对比,对照" } },
+        { words: { "convene": "召集,集合", "convenient": "方便的，便利的", "convention": "习俗，惯例；大会，集会" } },
+        { words: { "conversation": "谈话，交谈", "conservation": "保护，保存", "conversion": "转变，转换" } },
+        { words: { "corporate": "adj.公司的；法人的；共同的，全体的", "cooperate": "合作，协作；配合，协助" } },
+        { words: { "crane": "n.鹤；起重机 v.伸长看", "crawl": "v.爬行，匍匐前进 n.缓慢移动，徐行", "crash": "v.撞车，坠毁；猛撞，发出巨响 n.撞车事故，失事 adj.应急的，速成的" } },
+        { words: { "deaf": "聋的；置若罔闻的", "deal": "v.应对；对付 n.大量", "dean": "院长，教务长" } },
+        { words: { "deed": "n.行为，行动；契约 v.立契转让", "deem": "认为，相信", "deep": "adj.深的，厚的；低沉的；酣睡的；严重的 adv.深深地，在深处 n.海洋；海洋深处", "deer": "鹿" } },
+        { words: { "defeat": "n.失败,战败 v.击败", "defect": "v.背叛,叛变 n.缺点,缺陷,毛病", "defend": "v.保卫,防御;捍卫" } },
+        { words: { "deprive": "剥夺,使丧失;免去……的职务", "derive": "获得,取得;起源于" } },
+        { words: { "desperate": "不顾一切的,拼命的", "despise": "鄙视,厌恶,看不起", "despite": "prep.尽管,即使" } },
+        { words: { "detach": "拆下,使分离", "detail": "n.细节,细微之处 v.详细说明,详述", "detain": "拘留,扣押" } },
+        { words: { "digest": "v.理解,领悟;消化 n.文摘,摘要", "digital": "adj.数字的,数码的 n.数字电视", "dignity": "n.尊严,自尊;庄严" } },
+        { words: { "disguise": "v.假扮,伪装;掩饰,隐瞒 n.伪装物,伪装", "disgust": "n.反感,憎恶;厌恶,憎恶 v.使反感" } },
+        { words: { "draft": "v.起草,草拟;选派,派遣 n.草稿,草案 adj.驮重物的,负重的", "drag": "v.拖,拽;用鼠标拖动" } },
+        { words: { "captain": "v.率队,指挥 n.队长,首领", "certain": "adj.必然的,必定的;无疑的;一定的 pron.某些,某几个", "contain": "包含,容纳", "curtain": "n.窗帘,门帘;帘状物,幕状物 v.装上帘子", "attain": "获得,实现" } },
+        { words: { "eager": "热切的,渴望的", "eagle": "n.鹰,雕 v.在(某洞)上打出老鹰球" } },
+        { words: { "embarrass": "尴尬,窘迫", "embassy": "n.大使馆工作人员;大使馆" } },
+        { words: { "embody": "具体表现,体现", "embrace": "v.拥抱;欣然接受 n.拥抱", "embryo": "n.胚,胚胎;萌芽期,初期;萌芽状态的事物 adj.胚胎的;初期的" } },
+        { words: { "endorse": "赞同,认可", "endow": "向(人,机构)捐赠,资助" } },
+        { words: { "engine": "发动机,引擎", "engage": "雇用,聘请" } },
+        { words: { "entire": "全部的,整个的", "entitle": "给予权利,给资格", "entity": "实体，独立存在体" } },
+        { words: { "equip": "装备，配备", "equity": "公平，公正" } },
+        { words: { "ethic": "n.行为准则，道德规范，伦理标准；信仰 adj.道德规范的", "ethnic": "adj.种族的，民族的；n.少数民族成员" } },
+        { words: { "excerpt": "n.摘录，节选 v.摘录，节选", "except": "prep.除...外，不包括 conj.除了，只是；要不是 v.不包括，把......排除在外" } },
+        { words: { "expectation": "期待，预期", "expedition": "远征，考察；探险队" } },
+        { words: { "explode": "爆炸，爆破", "exploit": "v.剥削，压榨 n.英勇事迹", "explore": "v.探讨，探究；考察，探索" } },
+        { words: { "factor": "v.把......作为因素计入，把......包括在内 n.因素，要素", "factory": "工厂，制造厂", "faculty": "系，院；全体教师" } },
+        { words: { "possess": "拥有，持有；具有", "process": "n.步骤，程序 v.处理，加工", "progress": "v.进步，进展；使取得持续进展 n.进步，进展；前进" } },
+        { words: { "power": "n.权力,职权;统治,政权 v.驱动,推动", "powder": "n.粉,粉末;扑面粉 v.撒粉于(表面)" } },
+        { words: { "precious": "宝贵的,珍贵的;珍视的 n.宝贝,亲爱的 adv.非常,极其", "precise": "精确的,准确的;恰好的" } },
+        { words: { "premier": "adj.首要的,最好的;最早的,最初的 n.总理", "premise": "n.前提,假设;房屋及土地;上述各项 v.以……为基础", "premium": "n.保险费;加付款,加价 adj.高价的,高品质的" } },
+        { words: { "persevere": "锲而不舍,坚持不懈;固执己见", "preserve": "v.保护,维护;保持,维持 n.独有活动;动物保护区", "reserve": "v.预订;保留,预留 n.储备,储藏", "severe": "adj.十分严重的,极为恶劣的;艰巨的" } },
+        { words: { "pray": "祈祷,祷告", "prey": "n.猎物,捕获物;受害者,受骗者 v.捕食" } },
+        { words: { "principal": "adj.最重要的,首要的 n.校长;负责人", "principle": "原则" } },
+        { words: { "precede": "处在……之前,先于", "proceed": "开始行动,开展;继续做 n.收入,收益", "recede": "逐渐远离,渐渐退去" } },
+        { words: { "promise": "v.承诺,保证 n.承诺,诺言", "propose": "提议,建议;提出", "purpose": "n.目的,意图;目标,计划 v.有意,打算", "promote": "促进,提倡;促销,推广" } },
+        { words: { "propel": "推进,驱动;推操", "proper": "正确的,合适的;合理的,合乎体统的", "prosper": "繁荣,成功", "property": "所有物,财产" } },
+        { words: { "prose": "adj.散文的,散文式的;平凡的,乏味的 n.散文,白话文 v.冗长乏味地说", "prize": "n.奖品,奖项;非常珍贵的人,十分重要的人 v.珍视,高度重视 adj.可获奖的,优等的" } },
+        { words: { "project": "n.项目,计划;课题,研究项目 v.预计,推算;计划,规划", "protect": "保护,防护", "protest": "n.抗议,反对;抗议活动;声明,断言 v.公开反对,抗议" } },
+        { words: { "provide": "提供,供给;配备,准备好", "province": "n.范围,领域", "provision": "n.提供,供应 v.为......提供所需物品" } },
+        { words: { "pure": "纯的,不掺杂质的", "purse": "n.手提包,手袋;资金,财源;奖金 v.噘嘴,撮起嘴唇", "pursue": "追求,致力于,执行;继续探讨" } },
+        { words: { "abundant": "大量的，丰富的，充足的" } },
+        { words: { "reed": "n.芦苇；茅草 v.用芦苇盖", "reel": "n.卷轴，线轴 v.震惊，困惑" } },
+        { words: { "refuse": "v.拒绝，回绝；不接受，拒绝 n.垃圾，废弃物 adj.废弃的", "refute": "驳斥；批驳", "refuge": "n.庇护；避难；避难所 v.给予……庇护" } },
+        { words: { "rein": "n.缰绳；保护带 v.控制；驾驭", "reign": "n.君主统治时期；任期；当政期 v.统治；当政", "resign": "v.辞职；辞去（某职务）" } },
+        { words: { "reject": "v.拒绝；拒收；不予考虑 n.废品；次品；不合格者", "eject": "v.弹出；喷射" } },
+        { words: { "remedy": "n.救济；治疗；处理方法；改进措施 v.纠正；改正", "comedy": "n.喜剧片；喜剧" } },
+        { words: { "remote": "adj.远的；偏远的；偏僻的；久远的 n.远程", "remove": "v.去除；去掉；移开 n.距离；差距；间距" } },
+        { words: { "repel": "击退；驱逐；推开", "expel": "驱逐；排出" } },
+        { words: { "resident": "n.居民；住户 adj.居住的", "president": "总统；国家主席" } },
+        { words: { "retort": "v.反驳；回嘴 n.回应；蒸馏器", "resort": "v.求助，诉诸 n.求助；度假胜地；旅游胜地", "restore": "v.恢复；修复" } },
+        { words: { "restrain": "制止，阻止，管制", "constrain": "强迫；强制；迫使" } },
+        { words: { "revolt": "n.反抗；起义；叛乱；违抗 v.叛逆；反抗", "revolve": "v.旋转；环绕" } },
+        { words: { "kit": "n.成套工具,成套设备", "kin": "n.家属,亲戚 adj.有亲戚关系的" } },
+        { words: { "knee": "n.膝盖,膝关节; (裤子的)膝部 v.用膝盖顶(撞)", "kneel": "v.跪着,跪下" } },
+        { words: { "knit": "v.编织,针织;织平针; (使)紧密结合 n.编织的衣物,织物", "hint": "n.暗示,提示;征兆,迹象;少许,少量 v.暗示,示意" } },
+        { words: { "knob": "n.球形把手;旋钮", "knot": "n.结,绞成乱团的头发(线等) v.打结, (使)缠结;痉挛,紧缩" } },
+        { words: { "lamp": "n.灯,光源;发热灯,照射器 v.照明,照亮", "numb": "adj.麻木的,失去感觉的;迟钝的,呆滞的 v.使麻木,使失去知觉;使迟钝,使呆滞", "lamb": "n.羔羊,小羊;羊羔肉 v.产羊羔;照看(产羔母羊)", "lame": "adj.痛的,跛的,残疾的;站不住脚的,无说服力的;差劲的,拙劣的 v.使(人或动物)跛(痛),使残废", "limp": "v.瘸着脚走,跛行;进展缓慢,艰难地行进 adj.柔软的,不直挺的;无力的,无精神的 n.跛行", "limb": "n.肢；大树枝；突出部，延伸部分 v.切断……的手足" } },
+        { words: { "lane": "n.小路；（用于路名）道，路；车道", "line": "v.沿……形成行（或列、排）；给……安村里，铺，垫 n.线，线条；排，行，列；队", "liner": "n.邮轮；村里，内衬", "linger": "v.继续存留，缓慢消失；流连，逗留" } },
+        { words: { "lap": "n.大腿面，膝上；一圈；一段旅程；重叠部分；折皱；一圈；磨盘；抛光工具 v.轻拍，轻打", "lapse": "n.过失，小失误；行为失检；间隔时间；暂停，中断；终止，结束 v.流逝；失效，期满终止；中止，结束" } },
+        { words: { "lace": "v.用系带束紧，用鞋带系（鞋）；掺入 n.网眼织物，蕾丝", "laser": "v.使用激光 n.激光" } },
+        { words: { "latter": "adj.后者的；末期的，后期的 n.后者", "later": "adv.后来，随后 adj.较晚的，以后的；较新式的，较现代的；晚期的", "lateral": "n.侧芽，侧枝；边音，旁流音 adj.侧面的，横（向）的；平级的，同级的 v.横向传球" } },
+        { words: { "less": "adv.更少地，程度较低地 det.较少的，更少的 prep.减去,扣除", "lest": "conj.以免，避免；唯恐" } },
+        { words: { "lever": "v.撬动；挤走（某人）；移动；把……作为杠杆 n.操纵杆，控制杆", "level": "adj.平坦的，水平的；相同价值的，相同地位的；比分相同的；平静的，冷静的 n.数量，程度；标准，水平；层次，级别 v.使平整" } },
+        { words: { "liquid": "n.液体，液态物 adj.液态的，液化的；流动的", "liquor": "n.烈性酒；酒精类饮料；液，汁 v.把……浸于溶液中" } },
+        { words: { "litter": "n.垃圾，废弃物 v.乱扔，使杂乱", "little": "adj.小的；年幼的；短暂的，近的；微不足道的 adv.极少，轻微；几乎不；短时间地，一会儿地 det.一点儿，少得几乎没有；少量的，一些 pron.少许" } },
+        { words: { "live": "v.生存，活着；生活在；居住；生长，栖息 adj.活的，有生命的 adv.现场直播地", "liver": "n.肝脏；（供食用的）动物肝脏" } },
+        { words: { "loaf": "n.一条，一块（面包） v.游荡，闲逛", "loan": "n.贷款，借款；借用，借出 v.借出，借给", "load": "n.负载，重荷；一批待洗的衣物；工作量；发电量，电荷；承载量；大量，许多；负担，压力 v.装上，装进；承载，装载" } },
+        { words: { "hobby": "n.业余爱好，嗜好", "lobby": "v.游说 n.游说团体，活动集团；大堂，大厅", "lorry": "n.卡车，货运汽车" } },
+        { words: { "local": "adj.当地的，地方的；局部的；每站都停的 n.当地人，本地人", "locate": "v.确定……的位置，探明；设立，建立" } },
+        { words: { "magnitude": "n.巨大，重要性；震级；规模", "longitude": "n.经度，经线", "latitude": "n.纬度；纬度地区；选择的自由，回旋余地", "altitude": "n.海拔高度；高地；地平纬度", "attitude": "n.态度，看法；姿势" } },
+        { words: { "mediate": "adj.间接的；居间的，介于中间的 v.调停，斡旋；引起，形成", "meditate": "v.默想，冥想；思考，沉思" } },
+        { words: { "mass": "n.团，块；大量，许多；一群，一堆；群众；大多数，多数；质量 adj.民众的，大量的 v.（使）聚集，（使）集结", "mess": "n.肮脏，杂乱；困境，混乱局面；处于困境的人 v.弄脏，弄乱" } },
+        { words: { "immigrate": "v.（从外地）移居，移民", "migrate": "v.迁徙；（尤指为找工作）移居，迁移", "emigrate": "v.移居外国，移民；迫使" } },
+        { words: { "mild": "adj.不严重的，轻微的；不严厉的；轻的，不过度的；清淡的", "wild": "adj.自然生长的，野生的；无人烟的，未开垦的；野蛮的 adv.自然地，不受控制地 n.偏远地区，人烟稀少的地区" } },
+        { words: { "mill": "n.磨坊，磨粉厂；工厂，制造厂 v.碾碎，磨成粉；闲逛，转悠", "mile": "n.英里；一英里赛跑；很长的距离" } },
+        { words: { "mentor": "n.导师，指导者 v.给予培训", "mental": "adj.存在于大脑中的，思考的；精神的，思想的" } },
+        { words: { "marine": "adj.海洋的，海产的；海运的，海事的 n.水兵，海军陆战队士兵", "mineral": "n.矿物质；矿物；无机物；矿泉水 adj.矿物的", "nominal": "adj.名义上的，有名无实的" } },
+        { words: { "mine": "n.矿，矿井；地雷，水雷；宝库，源泉 v.采；布雷 pron.我的", "minor": "n.未成年人；辅修课程；辅修生；小调 adj.较小的，次要的，轻微的；不严重的 v.辅修", "minority": "n.少数，少数派；少数民族，少数群体；未成年时期 adj.少数的；少数民族的", "majority": "n.大多数；成年的法定年龄；多数党 adj.多数人的" } },
+        { words: { "module": "n.组件，模件；单元，模块", "mould": "n.模具，铸模；类型，个性 v.使……成形，用模子制作", "model": "n.模型；模式 v.当模特儿；模特儿展示（服装）；做……的模型，塑造 adj.模范的，榜样的", "motel": "n.汽车旅馆", "motor": "n.发动机，马达；汽车，轿车；原动力 v.乘车旅行，驾车旅行；使用发动机驾驶帆船 adj.机动的；汽车的，车辆的" } },
+        { words: { "mist": "n.薄雾，水汽；雾状物；使视线模糊的东西；迷雾，难以透彻了解的事物 v.使……蒙上雾气；（使）充满泪水", "moist": "adj.潮润的，微湿的；潮湿的，多雨的" } },
+        { words: { "monetary": "adj.以货币的，金融的", "momentary": "adj.片刻的，短暂的；随时会发生的" } },
+        { words: { "motion": "n.运动，移动；手势，动作；提议，议案；请求，申请 v.打手势，示意", "notion": "n.概念，想法" } },
+        { words: { "moan": "v.呻吟，呜咽；抱怨，发牢骚；（风）发出萧萧声；悲叹，哀悼 n.呼啸声，萧萧声；呻吟声，呜咽声；不满，牢骚", "mourn": "v.悼念，哀悼；对……感到痛心" } },
+        { words: { "mud": "n.泥,淤泥,泥浆", "mug": "n.大杯,马克杯;一大杯的容量 v.行凶抢劫,打劫" } },
+        { words: { "muscular": "adj.肌肉的,影响肌肉的;肌肉发达的,强壮的;强劲有力的", "massacre": "n.屠杀,残杀;惨败 v.屠杀,杀戮" } },
+        { words: { "mute": "adj.缄默的,沉默的;哑的 n.弱音器;哑巴 v.消音,减音;减弱,缓和", "mutter": "v.嘀咕,嘟囔;(私下)抱怨,发牢骚 n.嘀咕,嘟囔;私下抱怨", "mutual": "adj.相互的,彼此的;共同的,共有的;互助的 n.互助公司" } },
+        { words: { "navy": "n.海军;深蓝色;舰队", "envy": "v.羡慕,忌妒;向往,渴望 n.妒忌,羡慕;令人羡慕的人(或事物)" } },
+        { words: { "flourish": "v.繁荣,昌盛;挥动;长势好,茁壮成长 n.夸张动作;华丽辞藻,修饰", "nourish": "v.养育,滋养;培养" } },
+        { words: { "oak": "n.橡树，栋树；橡木，栋木；烟香气；栋棕色 adj.栋树的；栋木制的", "oar": "n.橹，桨；桨手 v.划桨，做划桨动作", "ore": "n.矿石，矿砂", "oath": "n.誓言，誓约；（在法庭上的）誓词；诅咒，咒骂" } },
+        { words: { "apt": "adj.易于...的，有...倾向的；恰当的，适宜的；善学的，聪明的", "opt": "v.选择，作出抉择" } },
+        { words: { "omit": "v.省去，遗漏", "orbit": "n.轨道；势力范围，影响范围；眼眶，眼窝 v.沿轨道运行，环绕......运行" } },
+        { words: { "oval": "adj.椭圆形的，卵形的；椭圆形（物）；椭圆形体育场", "over": "adv.落下，倒下；在上面，在上方；翻过，翻转；穿过；完全覆盖 prep.在...上面；穿越；多于；控制，统治，支配；在...期间 adj.结束的，完了的；剩下的；倒下的 n.（板球）一轮投球 v.越过", "overt": "adj.公开的，不隐瞒的" } },
+        { words: { "owe": "v.欠（钱），负账；应该做，应给予；欠（人情），应该感激；归因于，归功于", "owl": "n.野，猫头鹰；夜猫子" } },
+        { words: { "paddle": "n.短桨，桨；桨状工具，桨状物；划桨 v.用桨划（船）；在……上划船", "peddle": "v.挨户销售，巡回销售；贩卖" } },
+        { words: { "practice": "n.实践，实际操作；惯例；练习；练习课，固定的训练时间；诉讼程序 v.练习；经常做，养成……的习惯", "particle": "n.微粒；极少量；粒子", "practical": "adj.实的，实际的；切实有效的，切实可行的；明智的，务实的；合适的", "particular": "adj.特定的，某一的；格外的，特别的；讲究的；独特的；详细的，详尽的 n.一点，一个细节" } },
+        { words: { "past": "adj.过去的，昔日的；刚结束的；完成的，结束的 n.过去，昔日（the past）；往事，经历 prep.晚于，在...之后；在...的更远处；经过，越过 adv.从一侧到另一侧，经过；（时间）过去，逝去", "paste": "n.面糊，糊状物；糊糊；肉（或鱼等）酱；铝质玻璃 v.黏，贴；粘贴" } },
+        { words: { "pasture": "v.放牧；（牛、羊等）在草地上吃草 n.牧场，牧草地；生活状况", "posture": "v.故作（姿态），装腔作势 n.姿势；态度，立场" } },
+        { words: { "patch": "n.补丁，补片；眼罩 v.修补，缝补", "match": "n.比赛，竞赛；火柴；婚姻，配偶；适合，匹配 v.比得上，敌得过；使成对，使相配", "catch": "v.接住；抓住，捉住；逮住，捕获；引起，吸引；感到兴奋，感兴趣 n.接住，截住；捕获量，捕获物" } },
+        { words: { "patent": "n.专利（权），专利证书；专利发明 adj.受专利保护的，专利的；专利生产的；显而易见的；明显的，显著的；开放的，不闭合的 v.获得……的专利权", "pattern": "n.模式，方式；图案，花样；模范，典范；模型，底样；样品；模式 v.用图案装饰，给……加上花样" } },
+        { words: { "patrol": "v.（尤指士兵或员警）巡逻，巡查；逛荡，闲逛 n.巡逻，巡查；巡逻队", "patron": "n.赞助人，资助者；代言人，名义赞助人；主顾，顾客", "petrol": "n.汽油；深蓝绿色", "pistol": "v.用手枪射击 n.手枪" } },
+        { words: { "peel": "v.除去，剥去皮；去掉，剥掉，揭掉 n.皮,外皮；去角质", "pearl": "n.珍珠；珍珠母；珠状物；极其优秀的人 v.成珠状滴；使呈珠灰色，使呈蓝灰色 adj.珍珠般的；镶珍珠的" } },
+        { words: { "perform": "v.演出，表演；执行，履行；运行，表现；起……作用", "perfume": "n.香水；芳香，香味，馨香；香精，香料 v.使香气弥漫；在……上撒香水" } },
+        { words: { "perish": "v.惨死, 猝死; 湮灭", "cherish": "v.珍视, 珍爱; 怀念(过去), 抱有(希望)" } },
+        { words: { "permanent": "adj.永久的, 永恒的; 不断出现的, 一直存在的", "permeate": "v.渗透, 弥漫" } },
+        { words: { "persecute": "v.迫害, 残害; 骚扰, 纠缠", "prosecute": "v.起诉, 控告, 检举" } },
+        { words: { "personal": "adj.个人的, 私人的; 私密的, 隐私的; 人身的, 身体的 n.私人信息发布, 私人广告", "personnel": "adj.人员的, 有关人事的 n.全体人员, 员工; 人事部门" } },
+        { words: { "panorama": "n.全景, 全貌; 全景画", "pharmacy": "n.药店; 药房, 配药室; 药剂学" } },
+        { words: { "pace": "v.踱步, 踱步于; 为……定速度; 为……领跑; 为……设定节奏 n.步速, 速度; 速度", "phase": "n.段, 时期 v.分阶段进行", "phrase": "n.短语, 词组; 惯用语, 习语 v.用……方式表达" } },
+        { words: { "piece": "n.块, 张, 片, 段; 碎片, 零件; 部件, 部分 v.拼合, 拼装", "pierce": "v.刺入,刺穿;扎眼,穿孔;穿过,透入" } },
+        { words: { "pile": "v.堆放;堆满;聚集;蜂拥,拥挤 n.一堆,一叠;一大堆,大量", "file": "n.文件夹;文档;档案;纵列;锉刀;议题,职责 v.归档,存档;提起,提出" } },
+        { words: { "plunge": "n.(突然的)坠落;跳水,快速游泳;骤然下跌;突然陷入 v.(使)突然向前倒下(跌落);猛推", "lounge": "n.等候室,休息室;(私宅中的)起居室,客厅 v.懒洋洋地站(或坐、躺)着" } },
+        { words: { "pneumonia": "n.肺炎", "phenomenon": "n.现象;杰出的人,非凡的人(或事物)", "phenomena": "n.现象" } },
+        { words: { "poison": "n.毒药;有害的思想;恶毒的言辞(或行动) v.毒杀;在……下毒 adj.有毒的", "prison": "n.监狱,牢房;监禁,监狱制度;牢笼 v.禁锢,关押" } },
+        { words: { "poke": "n.捅,戳;轻微的批评,奚落 v.戳,刺;从……露出;把……戳进", "port": "n.港口,避风港;口岸,港口城市;端口 v.转移,移植(软件)", "porter": "n.行李搬运工人,脚夫;乘务员", "porch": "n.门廊,走廊" } },
+        { words: { "poll": "n.民意调查,民意测验;选举投票,计票;投票数;投票点 (the polls);头顶,头皮 v.对……进行民意测验(调查);获得(票数)", "pull": "n.拉，拽；拉力，牵引力；（对某人的）吸引力，产生影响的事物 v.拉，拽；移动，拉动" } },
+        { words: { "pop": "v.砰地爆开，砰地脱落；迅速去，短暂逗留；突然出现，短暂出现 n.流行音乐；砰的响声 adv.砰的响声", "pope": "n.教皇，罗马教皇；权威，大师" } },
+        { words: { "premier": "adj.首要的，最好的；最早的，最初的 n.总理，首相", "premise": "n.前提，假设；v.以……为基础，以……为前提", "promise": "v.承诺，保证；预示；指望 n.承诺，诺言；前途，指望", "premium": "n.保险费；加付款，加价；很高的价值，额外价值；额外补贴，津贴；奖品，奖金 adj.高价的，高品质的" } },
+        { words: { "preparation": "n.准备；准备工作，筹备工作", "preposition": "n.介词，前置词", "proposition": "n.主张，观点；提议，建议；法律修正案 v.向（某人）提议" } },
+        { words: { "pump": "n.抽水机，泵 v.抽出，注入；从地下抽出（水、油等）", "bump": "n.肿块；隆起，凸块；碰撞，撞击 v.碰上，撞上；碰，撞；颠簸行进；拖拽；挤出，挤掉；改变", "dump": "v.弃，扔掉；乱堆，乱放；丢下，抛弃；倾销，抛售 n.垃圾场；废料堆场", "lump": "n.块；（单独的）大量；肿块；方糖 v.把……归并在一起；无奈地接受，勉强同意；结块，起疙瘩 adj.成团的", "jump": "v.跳，跃；跳过，跃过，跨越；快速移动，突然 n.跳，跃；猛涨，激增", "slump": "v.骤降，猛跌；惨败，猛跌；倒下 n.突然下跌；（经济的）不景气，萧条" } },
+        { words: { "rib": "v.肋骨;排骨", "rid": "v.摆脱;去掉 adj.得到解脱的;摆脱……的", "rim": "n.边沿;轮桐;轮圈 v.形成……的边沿;给……镶边", "rip": "v.裂开;撕破;猛地扯开;突然拉开 n.撕开的大口子", "rob": "v.抢劫;掠夺;盗取", "rod": "n.棒,杆;钓竿,鱼竿;钓鱼者;权力,权杖;枝", "rot": "v.腐烂;(使)腐败变质 n.腐烂;腐败变质", "row": "n.一行;一排;一列;严重分歧 v.划(船);吵架;大声争辩", "rug": "n.小地毯;垫子" } },
+        { words: { "sample": "n.样品;样本 v.采样;取样", "simple": "adj.易于理解的;易做的;简单的 n.单体;头脑简单的人" } },
+        { words: { "salute": "v.敬礼;致敬", "saturate": "v.使湿透;浸透;使充满;使饱和 adj.浸透的;饱和的 n.饱和脂肪", "situate": "v.使位于;使坐落于;将……置于" } },
+        { words: { "scar": "n.疤痕,伤疤 v.在......上结疤;给......留下精神创伤", "scarce": "adj.缺乏的;稀少的;不足的 adv.勉强;几乎不;简直不", "scare": "n.恐慌;惊吓;恐惧;惊恐 v.惊吓;害怕;恐惧;使害怕", "scale": "v.攀登;到达......顶点;改变......的大小 n.模;范围;程度" } },
+        { words: { "scene": "n.场景;场面;情景;镜头", "scent": "v.嗅出;闻到;觉察出;预感到;使具有香味 n.气味;香味" } },
+        { words: { "score": "n.分数;得分;比分", "scope": "n.范围;机会,能力;......镜 v.仔细看;彻底检查", "scold": "v.责骂;训斥 n.唠唠叨叨骂人的人", "scout": "n.侦察员;侦察机 v.侦察,搜寻(某处)", "scorn": "n.轻蔑;鄙视 v.轻蔑;鄙视", "scrap": "v.废弃;取消;抛弃;报废 n.碎片,小块" } },
+        { words: { "seam": "n.接缝;煤层;矿层;线缝 v.缝合;接合;使产生裂缝", "ream": "n.大量;大量的文字 v.不公平地对待;欺骗" } },
+        { words: { "sequence": "n.序列;顺序;次序;一系列;一连串 v.按顺序排列", "sentence": "n.句子;判决;宣判;判刑 v.判决;宣判" } },
+        { words: { "shove": "v.推；猛推；乱挤；乱放；随便放；胡乱丢 n.猛推", "shore": "n.滨，岸；沿海国家（或地区） v.用支撑物（或梁）支撑" } },
+        { words: { "shutter": "n.百叶窗；活动护窗", "shuttle": "n.穿梭班机、公共汽车；梭；梭子 v.穿梭，往返" } },
+        { words: { "sigh": "v.叹气；叹息；叹着气说；叹息道 n.叹气；叹息", "sign": "v.签名；签署；签字；打手势；打手语 n.标志；迹象；征兆；预兆" } },
+        { words: { "slave": "n.奴隶；完全受控制的人 v.苦干；辛勤地工作", "sleeve": "n.袖子；有……袖子的；唱片套 v.给……装袖子；给……装套筒" } },
+        { words: { "slide": "n.滑梯；降低；跌落；衰落；滑行 v.滑动；（使）滑行", "slice": "n.片；部分；薄片；份额；锅铲 v.切；把……切成（薄）片；割；划；削（球）" } },
+        { words: { "slum": "n.贫民窟；棚屋区", "slump": "n.衰退；骤降，猛跌，锐减；萧条期 v.下跌；骤降，猛跌，锐减" } },
+        { words: { "solo": "n.独奏；独唱；单飞；独舞；单人表演 adj.独奏的；独唱的；单独的；独自的 adv.单独地，独自地", "sole": "adj.唯一的；仅有的；独占的；专有的 n.鞋底；脚掌；脚底（板）；袜底 v.给（鞋）换底" } },
+        { words: { "sow": "v.播种；种；灌输；激起；散布；煽动 n.母猪", "tow": "n.拖，牵引（车、船等）；（人）牵引，拖带 v.牵引，拖" } },
+        { words: { "squirrel": "v.把……作为因素计入；把……分解成 n.松鼠", "quarrel": "n.口角；争吵；拌嘴；抱怨（或不赞成）的理由 v.争吵；吵嘴" } },
+        { words: { "stare": "v.盯着看；凝视；注视 n.盯，凝视，注视", "stale": "adj.不新鲜的；陈腐的；（空气）污浊的；厌倦的，腻烦的 v.使陈旧；使没有味道；用坏；变陈旧 n.尿", "state": "n.状态；状况；情况；国家；州；邦；政府 adj.国家提供（或控制）的；州的；邦的 v.陈述；说明；声明" } },
+        { words: { "statue": "n.雕像；雕塑", "status": "n.地位；状态；身份；职位；高级职位；社会上 层地位；重视（或崇尚）程度", "statute": "n.成文法；法令；法规", "stature": "n.名望，声望；身高" } },
+        { words: { "steal": "v.偷；窃取；偷偷地移动；偷（垒） n.偷垒", "steel": "n.钢；钢铁工业；兵器 v.准备对付；下决心应付 adj.有钢的；钢一样的；坚硬的；钢铁业的" } },
+        { words: { "steep": "adj.陡的；陡峭的；突然的；急剧的；大起大落的；过分的；不合理的 v.泡；浸；使...充满 n.陡坡；泡；悬崖", "steer": "v.驾驶（船、汽车等）；掌控方向盘；行驶；操纵；控制；引导 n.阉公牛" } },
+        { words: { "stream": "n.溪；小河；（液）流；（气）流；（人）流；（车）流 v.流动；流；流出", "scream": "n.尖叫；尖锐刺耳的声音；可笑的人（或物） v.尖叫；高声喊，大声叫" } },
+        { words: { "stretch": "n.一片；一泓；一段；一段时间；服刑期；伸展 v.伸展；拉长 adj.有弹力的", "scratch": "n.划痕；划伤；刮的刺耳声；挠痒；搔痒 v.挠；划破；抓伤（皮肤） adj.仓促拼凑的；无让步的" } },
+        { words: { "stride": "v.大步走；阔步行走 n.大步；一步（的距离）；步态；步伐；进展", "strife": "n.冲突；争斗；倾轧；麻烦；纠纷；困难", "strike": "n.罢工；击；打；袭击；罢课；罢市 v.击；打；撞击；撞；碰", "stroke": "n.一下；击球（动作）；一击；划水动作；划桨动作；游泳姿势 v.抚（动物的毛皮）；抚摩（物体表面或头发等）；轻挪；轻触；轻拭", "stripe": "n.条纹；线条 v.使带有条纹", "strive": "v.努力；奋斗；力争" } },
+        { words: { "stiff": "adj.不易弯曲（或活动）的；硬的；挺的；僵硬的；一动就疼的；稠的；难搅动的", "stuff": "n.东西；原料；物品；（泛指）活儿；话；念头；基本特征；特质 v.填满；装满；塞满" } },
+        { words: { "suppose": "v.认为,推断，料想；假定", "suppress": "v.镇压；（武力）平定；压制" } },
+        { words: { "surge": "v.涌；汹涌；涌动；使强烈地感到；急剧上升；飞涨；激增 n.突发；急剧上升，激增", "urge": "v.催促；敦促；力劝；大力推荐；竭力主张；驱赶；鞭策 n.冲动；强烈的欲望" } },
+        { words: { "tempt": "v.引诱；诱惑；劝诱；鼓动", "temper": "v.使缓和；使温和；使（金属）回火 n.脾气；易怒的性情；怒气；火气", "temple": "n.寺庙；庙宇，寺院" } },
+        { words: { "thrift": "n.节约；节俭；海石竹", "thrill": "v.使非常兴奋；使非常激动 n.激动；兴奋" } },
+        { words: { "trail": "n.痕迹，踪迹，足迹；小路，小径；路线，路径 v.追踪；（被）拖，拉", "trait": "n.特质；特征" } },
+        { words: { "trifle": "n.琐事，小事，稍微，一点儿 v.轻视；藐视；嘲弄；随意摆弄", "rifle": "n.步枪；来复枪 v.快速搜寻；匆忙翻找" } },
+        { words: { "veil": "n.面纱；面罩；（修女的）头巾；借口 v.戴面纱；戴面罩", "vein": "n.静脉；叶脉；翅脉；纹理；纹路；条纹 v.使成脉络" } },
+        { words: { "virtual": "adj.事实上的；很接近的；几乎……的", "virtue": "n.美德；高尚的道德；正直的品性", "virus": "n.病毒；滤过性病毒" } },
+        { words: { "vote": "n.选票；票；选举；表决；投票总数；投票权，选举权，表决权 v.投票；表决；选举", "veto": "n.否决权；拒绝认可；禁止 v.行使否决权；拒绝认可" } },
+        { words: { "whale": "v.捕鲸；击打；猛击 n.鲸鱼；鲸", "wheel": "n.轮；车轮；轮子；方向盘 v.推有轮之物；转动；旋转" } },
+        { words: { "weed": "n.杂草；水草；野草；烟草；懦弱的人 v.除（地面的）杂草", "weep": "v.哭泣；流泪；流出，渗出 n.哭泣；落泪" } },
+        { words: { "feast": "n.盛宴；宴会；（宗教的）节日 v.尽情享用", "feat": "n.壮举；技艺；功绩；武艺；英勇事迹 adj.灵巧的；整洁的；合适的" } },
+        { words: { "feminine": "adj.女性化的；阴性的；女性的，妇女的 n.阴性词", "famine": "n.饥荒" } },
+        { words: { "fume": "v.(对……)大为生气,十分愤怒;冒烟;冒气 n.刺鼻(或有害)的气,烟", "fame": "v.使闻名;使出名;使有名望 n.名声;声誉;名气", "flame": "n.火焰;强烈的感情;激情 v.燃烧", "frame": "n.框架;构架,骨架;体系,体制,模式 v.给……做框;给……镶边;作伪证陷害;制订 adj.木结构的" } },
+        { words: { "fee": "n.费用,酬金,赏金", "flee": "v.逃走;迅速离开;逃避", "fleet": "n.舰队;捕鱼船队;(一国的)全部军舰,海军 v.掠过;(船员)变换位置;消磨(时间) adj.快速的;(水)浅的 adv.浅,不深地" } },
+        { words: { "flesh": "v.激起……的杀性,使投入血战;喂肉给…… n.肉;果肉;(人体的)皮肤;蔬菜的可食部分", "flash": "v.闪光;(使)闪耀;用光发出(信号);飞速运动 n.闪光;闪耀;突现;突发" } },
+        { words: { "fraction": "n.小部分;少量;一点儿", "fracture": "n.骨折;(指状态)断裂;破裂 v.(使)断裂;破裂;(使)分裂" } },
+        { words: { "freight": "n.货物;货运 v.寄送,运送(货物);货运", "fright": "n.恐惧;惊吓;恐怖;使人惊吓的经历" } },
+        { words: { "furnish": "v.布置家具；向......供应，提供", "finish": "n.最后部分；结尾；结局；末道漆；抛光 v.完成；做好" } },
+        { words: { "futile": "adj.徒然的；徒劳的；无效的", "fertile": "adj.肥沃的；富饶的；能生育的" } },
+        { words: { "goal": "n.球门；射门；进球得分；目标", "gaol": "n.监牢，监狱；拘留所；监禁 v.监禁" } },
+        { words: { "gas": "n.气体；气体燃料；煤气；天然气 v.使吸入毒气；闲聊；空谈", "gasp": "v.喘息；喘气；倒抽气；透不过气；气喘吁吁地说 n.深吸气" } },
+        { words: { "glow": "n.暗淡的光；满面红光；金色；红色；喜悦 v.发光；发出暗淡的光", "grow": "v.扩大；增加；增强；长大", "gown": "n.长袍；女裙；女衣服；女礼服 v.给......穿宽大的长袍" } },
+        { words: { "grave": "n.坟墓；墓穴；死亡；去世 v.雕刻；铭记；刻 adj.严重的；重大的；严峻的；深切的；严肃的 adv.庄重地；极慢地", "graze": "n.擦伤 v.吃草；放牧；擦伤" } },
+        { words: { "grim": "adj.严峻的;严肃的;坚定的;阴冷的;令人不快的;令人沮丧的", "grin": "v.咧嘴笑;露齿而笑;咧着嘴笑;龇着牙笑 n.咧着嘴笑;露齿的笑", "grind": "v.磨碎;碾碎;磨(粉);使锋利;磨快;磨光 n.令人疲劳(或厌倦)的工作;苦差事" } },
+        { words: { "grass": "n.草;牧草;禾本科植物;草地;草坪;草场;牧场 v.(向警方)告密,告发", "gross": "adj.总的;毛的;严重的;令人不快的;粗鲁的 adv.总共;全部 v.总收入为;总共赚得 n.(尤指影片的)毛收入,总收入" } },
+        { words: { "guide": "n.指南;导游;向导;手册;指导者 v.指导;指引", "guild": "n.公会;(行业)协会", "guilt": "n.内疚;悔恨;犯罪" } },
+        { words: { "golf": "n.高尔夫球运动 v.打高尔夫球", "gulf": "n.海湾;波斯湾;分歧;鸿沟" } },
+        { words: { "gun": "n.枪;炮;喷射器;喷枪;起跑信号 v.快速运转;使(车辆)加速", "gum": "n.口香糖;牙龈;树胶;齿龈;牙床;树脂;黏胶 v.在......上涂胶" } },
+        { words: { "habit": "n.习惯;惯常行为;习性 v.给......穿衣服;打扮", "inhabit": "v.居住在；栖居于", "habitat": "n.栖息地；（动植物的）生活环境", "habitant": "n.居民，居住者", "inhabitant": "n.居民；（某地的）栖息动物" } },
+        { words: { "hail": "n.冰雹；一阵像冰雹般袭来的事物 v.赞扬（或称颂）……", "hall": "n.门厅；正门过道", "hill": "n.山丘；小山；（道路的）斜坡 v.培土于...周围", "halt": "n.停止；阻止；暂停；小火车站 v.（使）停止，停下 adj.跛的", "haul": "n.大量非法物品；很高的得分；旅行的距离 v.拖；（用力）拽" } },
+        { words: { "haste": "v.赶紧；匆忙 n.急速；匆忙", "hasten": "v.促进，使加快" } },
+        { words: { "heap": "n.堆；（凌乱的）一堆；大量；破旧的汽车 v.积（东西）；在...上放很多（东西）", "heal": "v.治愈（病人）；（使）康复，复原", "heat": "n.热；温度；炎热天气；高温，热的环境 v.加热；变热" } },
+        { words: { "heave": "n.举；起伏；拖；拉；抛 v.隆起；（用力）举起，拖，拉，抛", "heavy": "adj.重的；沉的；厚的；重型的；辛苦的；苛刻的 n.保镖；打手；烈性啤酒 adv.大量地；笨重地" } },
+        { words: { "heir": "n.继承人；后嗣；继承者", "hair": "n.头发；毛发", "hire": "v.租用；租借；聘用；录用；雇用；临时雇用 n.租借；租用；租赁" } },
+        { words: { "herb": "n.药草；香草", "herd": "n.兽群；牧群；人群；芸芸众生 v.（使）向……移动" } },
+        { words: { "heroic": "adj.英雄的；英勇的；有必胜决心的；不畏艰难的；非常大的 n.英雄诗；史诗；英勇行为", "heroin": "n.海洛因" } },
+        { words: { "hormone": "n.激素；荷尔蒙", "harmony": "n.融洽；和睦；和声；和谐" } },
+        { words: { "hostage": "n.人质", "heritage": "n.遗产" } },
+        { words: { "immense": "adj.极大的；巨大的", "immerse": "v.沉浸在；（使）深陷于" } },
+        { words: { "impact": "v.冲击；撞击；（对某事物）有影响 n.影响；撞击；强大作用", "impair": "v.损害；削弱", "impart": "v.通知；透露；传授" } },
+        { words: { "implicit": "adj.含蓄的，未言明的；内含的，固有的；无疑问的，无保留的", "explicit": "adj.清楚明白的，明确的，详述的；直截了当的，坦率的；露骨的 n.结束语" } },
+        { words: { "impetus": "n.动力，促进；动量", "impulse": "n.冲动；脉冲；推动力 adj.一时兴起的，随兴的 v.推动" } },
+        { words: { "inject": "v.注射；添加，增加（某品质）；投入", "insect": "n.昆虫；类似昆虫的小动物（如蜘蛛）；卑鄙的", "intact": "adj.完好无损的", "insert": "v.插入，嵌入；（在文章中）添加，加插；使参与（活动） n.插入物；附加页" } },
+        { words: { "insult": "v.侮辱，冒犯；损害，危害 n.侮辱，冒犯", "insulate": "v.使隔热，使隔音，使绝缘" } },
+        { words: { "integral": "n.积分；完整 adj.必需的，必要的", "integrate": "adj.整合的 v.（使）合并，成为一体", "integrity": "n.正直，诚实；完整，完全" } },
+        { words: { "interface": "n.界面;连接,接口;(物理)界面;边缘区域,接合部位 v.连接;相互联系", "interfere": "v.干涉,干扰;阻碍,妨害" } },
+        { words: { "interim": "n.过渡期,中间期;中期利润,阶段性成果 adj.暂时的,过渡期间的", "interior": "adj.内部的,里面的;国内的,内政的;内心的,本质的;内陆的,腹地的 n.内部,里面" } },
+        { words: { "interpret": "v.解释,说明;口译;把......理解为", "interrupt": "v.打断,打扰;使暂停,使中断;阻断,遮挡" } },
+        { words: { "inverse": "adj.相反的,倒转的;颠倒的,逆的 n.相反(的事物)", "invest": "v.投资;投入(时间或精力);赋予,授予", "invert": "v.使倒置,使反转;使......颠倒,使互换 n.仰拱,倒拱;倒置物,倒悬者 adj.转化的" } },
+        { words: { "invite": "v.邀请,约请;征求,请求", "invent": "v.发明,创造;编造" } },
+        { words: { "irrigate": "v.灌溉;冲洗(尤指伤口);使清新", "irritate": "v.使不耐烦,激怒;刺激,使疼痛", "imitate": "v.模仿,仿效;仿造,伪造" } }
+    ];
+
+    // 构建题库
+    let MASTER_QBANK = [];
+    const wordToMeaning = new Map();
+    const wordGroupMap = new Map();
+    for (const group of similarGroups) {
+        const groupWords = Object.keys(group.words);
+        for (const [word, meaning] of Object.entries(group.words)) {
+            wordToMeaning.set(word, meaning);
+            if (!wordGroupMap.has(word)) wordGroupMap.set(word, []);
+            wordGroupMap.get(word).push(...groupWords);
+        }
+    }
+    for (const word of wordToMeaning.keys()) {
+        let groupList = [...new Set(wordGroupMap.get(word))];
+        let distractors = groupList.filter(w => w !== word);
+        distractors = [...new Set(distractors)];
+        let options = [word, ...distractors];
+        for (let i = options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [options[i], options[j]] = [options[j], options[i]];
+        }
+        MASTER_QBANK.push({ meaning: wordToMeaning.get(word), correct: word, options: options });
+    }
+    const TOTAL_WORD_COUNT = wordToMeaning.size;
+
+    // ---------- 存储：基于唯一昵称 ----------
+    const STORAGE_KEY = "vocab_nickname_data";
+    let currentUser = null;
+
+    function loadFullData() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { users: {} };
+        try { return JSON.parse(raw); } catch(e) { return { users: {} }; }
+    }
+    function saveFullData(data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getUserData(nickname) {
+        const full = loadFullData();
+        if (!full.users[nickname]) {
+            full.users[nickname] = { wordRecords: {}, papers: [], answerHistory: [] };
+            saveFullData(full);
+        }
+        return full.users[nickname];
+    }
+
+    function saveUserData(nickname, data) {
+        const full = loadFullData();
+        full.users[nickname] = data;
+        saveFullData(full);
+    }
+
+    function updateWordMastery(nickname, wordKey, isCorrect) {
+        const userData = getUserData(nickname);
+        let rec = userData.wordRecords[wordKey] || { consecutiveCorrect: 0, mastered: false, lastReviewTime: Date.now() };
+        if (isCorrect) {
+            rec.consecutiveCorrect = (rec.consecutiveCorrect || 0) + 1;
+            if (rec.consecutiveCorrect >= 3) rec.mastered = true;
+        } else {
+            rec.consecutiveCorrect = 0;
+            rec.mastered = false;
+        }
+        rec.lastReviewTime = Date.now();
+        userData.wordRecords[wordKey] = rec;
+        saveUserData(nickname, userData);
+    }
+
+    function getMasteredCount(nickname) {
+        const userData = getUserData(nickname);
+        let cnt = 0;
+        for (let w in userData.wordRecords) if (userData.wordRecords[w].mastered) cnt++;
+        return cnt;
+    }
+
+    function getReviewCount(nickname) {
+        const userData = getUserData(nickname);
+        const now = Date.now();
+        let need = 0;
+        for (let w in userData.wordRecords) {
+            const rec = userData.wordRecords[w];
+            const days = (now - (rec.lastReviewTime || 0)) / (1000*3600*24);
+            if (rec.mastered) { if (days >= 7) need++; }
+            else { if (days >= 1) need++; }
+        }
+        return need;
+    }
+
+    function generateNewPaper(nickname) {
+        if (!MASTER_QBANK.length) {
+            console.error("题库为空");
+            return null;
+        }
+        const shuffled = [...MASTER_QBANK];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const questions = shuffled.slice(0, 10).map(q => ({
+            meaning: q.meaning,
+            correctAnswer: q.correct,
+            options: [...q.options]
+        }));
+        const paperId = "PAP-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
+        const paper = {
+            paperId,
+            nickname,
+            createdAt: new Date().toISOString(),
+            questions,
+            submitted: false,
+            score: null
+        };
+        const userData = getUserData(nickname);
+        userData.papers.push(paper);
+        saveUserData(nickname, userData);
+        return paper;
+    }
+
+    function submitPaper(nickname, paperId, selectedMap) {
+        const userData = getUserData(nickname);
+        const paper = userData.papers.find(p => p.paperId === paperId);
+        if (!paper || paper.submitted) return { success: false, msg: "学案不存在或已提交" };
+        let score = 0;
+        const details = [];
+        for (let i = 0; i < paper.questions.length; i++) {
+            const q = paper.questions[i];
+            const userChoice = selectedMap[i];
+            const isCorrect = (userChoice === q.correctAnswer);
+            if (isCorrect) score++;
+            updateWordMastery(nickname, q.correctAnswer, isCorrect);
+            const optionsWithMeanings = q.options.map(opt => ({ word: opt, meaning: wordToMeaning.get(opt) || opt }));
+            details.push({
+                index: i+1,
+                meaning: q.meaning,
+                userChoice,
+                correctAnswer: q.correctAnswer,
+                correctMeaning: wordToMeaning.get(q.correctAnswer) || q.correctAnswer,
+                isCorrect,
+                optionsWithMeanings
+            });
+        }
+        paper.submitted = true;
+        paper.score = score;
+        paper.details = details;
+        saveUserData(nickname, userData);
+        return { success: true, score, total: paper.questions.length, details };
+    }
+
+    // 下载
+    function downloadPaperAsPDF(paper, nickname) {
+        const printContent = document.createElement('div');
+        printContent.innerHTML = `
+            <h2 style="text-align:center;">📄 英语形近词辨析学案</h2>
+            <div style="text-align:center; margin-bottom:20px;">学案编号: ${paper.paperId}<br>生成时间: ${new Date(paper.createdAt).toLocaleString()}<br>学生: ${escapeHtml(nickname)}</div>
+            ${paper.questions.map((q, idx) => `
+                <div style="border-bottom:1px solid #ccc; padding:12px 0;">
+                    <strong>${idx+1}. ${q.meaning}</strong>
+                    <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:16px;">
+                        ${q.options.map(opt => `<span>${opt}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('')}
+            <div style="margin-top:30px; text-align:center; font-size:0.8rem; color:#888;">—— 本学案由系统生成 ——</div>
+        `;
+        const win = window.open();
+        win.document.write(`
+            <html><head><title>学案_${paper.paperId}</title>
+            <style>body{font-family:system-ui; padding:20px;} .options{display:flex; gap:16px; flex-wrap:wrap;}</style>
+            </head><body>${printContent.innerHTML}</body></html>
+        `);
+        win.document.close();
+        win.print();
+    }
+
+    function downloadAnswerSheetAsPDF(paper, nickname) {
+        if (!paper.details) {
+            alert("该学案尚未提交，无法下载答案版。请先完成并提交。");
+            return;
+        }
+        const printContent = document.createElement('div');
+        let answersHtml = paper.details.map(d => `
+            <div style="border-bottom:1px solid #ccc; padding:12px 0;">
+                <strong>${d.index}. ${d.meaning}</strong><br>
+                <div style="margin-top:5px;"><span style="background:#f0f0f0; padding:2px 6px;">正确答案: ${d.correctAnswer}</span> — ${d.correctMeaning}</div>
+                <div style="font-size:0.8rem; color:#555; margin-top:6px;">所有选项释义:</div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.75rem;">
+                    ${d.optionsWithMeanings.map(opt => `<span style="background:#f9f9f9; padding:2px 8px; border-radius:12px;">${opt.word}: ${opt.meaning}</span>`).join('')}
+                </div>
+            </div>
+        `).join('');
+        printContent.innerHTML = `
+            <h2 style="text-align:center;">📖 形近词学案 · 答案与解析</h2>
+            <div style="text-align:center; margin-bottom:20px;">学案编号: ${paper.paperId}<br>提交时间: ${new Date().toLocaleString()}<br>得分: ${paper.score}/10</div>
+            ${answersHtml}
+            <div style="margin-top:30px; text-align:center; font-size:0.8rem; color:#888;">—— 本答案版由系统生成 ——</div>
+        `;
+        const win = window.open();
+        win.document.write(`
+            <html><head><title>答案版_${paper.paperId}</title>
+            <style>body{font-family:system-ui; padding:20px;}</style>
+            </head><body>${printContent.innerHTML}</body></html>
+        `);
+        win.document.close();
+        win.print();
+    }
+
+    // ---------- UI ----------
+    let currentDisplayPaper = null;
+    let currentSelected = {};
+
+    function renderLogin() {
+        const root = document.getElementById("appRoot");
+        root.innerHTML = `
+            <div class="login-card">
+                <div class="login-header">
+                    <h2>📖 形近词学案</h2>
+                    <p style="color:#475569;">使用唯一昵称登录，学习数据自动保存</p>
+                </div>
+                <div class="input-group">
+                    <label>昵称</label>
+                    <input type="text" id="nicknameInput" placeholder="例如: 小明同学" autocomplete="off">
+                </div>
+                <button class="btn" id="loginBtn">登录 / 注册</button>
+                <div class="info-text text-center" style="margin-top:16px;">
+                    💡 每个昵称独立存储，与他人不混淆。首次使用自动创建账号。
+                </div>
+            </div>
+        `;
+        document.getElementById("loginBtn").addEventListener("click", () => {
+            let nickname = document.getElementById("nicknameInput").value.trim();
+            if (!nickname) { alert("请输入昵称"); return; }
+            currentUser = { nickname };
+            renderMain();
+        });
+    }
+
+    function renderMain() {
+        if (!currentUser) return;
+        const nickname = currentUser.nickname;
+        const mastered = getMasteredCount(nickname);
+        const percent = (mastered / TOTAL_WORD_COUNT * 100).toFixed(1);
+        const reviewCount = getReviewCount(nickname);
+        const userData = getUserData(nickname);
+        const papers = userData.papers.slice().reverse();
+
+        const root = document.getElementById("appRoot");
+        root.innerHTML = `
+            <div class="main-card">
+                <div class="user-header">
+                    <div><strong>👤 ${escapeHtml(nickname)}</strong></div>
+                    <button class="btn-outline btn-sm" id="logoutBtn">切换账号</button>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${percent}%"></div></div>
+                <div>🎯 单词掌握: ${mastered}/${TOTAL_WORD_COUNT} (${percent}%) &nbsp; ✅ 连续3次正确过关</div>
+                <div class="info-text">📅 艾宾浩斯复习: ${reviewCount > 0 ? `有 ${reviewCount} 个单词需复习，继续做学案即可巩固` : "暂无紧急复习任务"}</div>
+                <div style="display: flex; justify-content: center; margin: 16px 0;">
+                    <button class="btn" id="newPaperBtn">✨ 生成新学案</button>
+                </div>
+                <div id="activePaperArea"></div>
+                <div id="historyArea">
+                    <h3>📚 历史学案</h3>
+                    ${papers.length === 0 ? '<div class="info-text">暂无历史学案，点击上方按钮生成</div>' : papers.map(p => `
+                        <div class="history-item">
+                            <div><strong>${p.paperId}</strong><br><span class="history-badge">${p.submitted ? `已提交 得分:${p.score}/10` : "未提交"}</span><br><small>${new Date(p.createdAt).toLocaleString()}</small></div>
+                            <div>
+                                ${!p.submitted ? `<button class="btn-sm btn-outline" data-paper='${JSON.stringify(p)}' data-action="continue">继续作答</button>` : `<button class="btn-sm btn-outline" data-paper='${JSON.stringify(p)}' data-action="view">查看详情</button>`}
+                                <button class="btn-sm btn-outline" data-paper='${JSON.stringify(p)}' data-action="download">📥 学案版</button>
+                                ${p.submitted ? `<button class="btn-sm btn-outline" data-paper='${JSON.stringify(p)}' data-action="downloadAnswer">📥 答案版</button>` : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        document.getElementById("logoutBtn").addEventListener("click", () => { currentUser = null; renderLogin(); });
+        document.getElementById("newPaperBtn").addEventListener("click", () => {
+            const newPaper = generateNewPaper(nickname);
+            if (newPaper) {
+                currentDisplayPaper = newPaper;
+                currentSelected = {};
+                renderActivePaper();
+            } else {
+                alert("生成学案失败，请刷新页面重试");
+            }
+        });
+        // 历史学案按钮
+        document.querySelectorAll("[data-paper]").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const paper = JSON.parse(btn.getAttribute("data-paper"));
+                const action = btn.getAttribute("data-action");
+                if (action === "continue" || action === "view") {
+                    currentDisplayPaper = paper;
+                    currentSelected = {};
+                    renderActivePaper();
+                } else if (action === "download") {
+                    downloadPaperAsPDF(paper, nickname);
+                } else if (action === "downloadAnswer") {
+                    downloadAnswerSheetAsPDF(paper, nickname);
+                }
+            });
+        });
+        if (currentDisplayPaper) renderActivePaper();
+        else document.getElementById("activePaperArea").innerHTML = '';
+    }
+
+    function renderActivePaper() {
+        if (!currentDisplayPaper) return;
+        const paper = currentDisplayPaper;
+        const nickname = currentUser.nickname;
+        const isSubmitted = paper.submitted === true;
+        const container = document.getElementById("activePaperArea");
+        container.innerHTML = `
+            <div style="background:#f1f5f9; border-radius:24px; padding:16px; margin-top:12px;">
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                    <div><strong>📄 ${paper.paperId}</strong><br><small>生成时间: ${new Date(paper.createdAt).toLocaleString()}</small></div>
+                    ${isSubmitted ? `<span class="history-badge">已提交 得分:${paper.score}/10</span>` : '<span class="history-badge">未提交</span>'}
+                </div>
+                <div class="question-list" id="printablePaper">
+                    ${paper.questions.map((q, idx) => `
+                        <div class="question-item">
+                            <strong>${idx+1}. ${q.meaning}</strong>
+                            <div class="options" id="options-${idx}">
+                                ${q.options.map(opt => `
+                                    <label class="option-radio">
+                                        <input type="radio" name="q${idx}" value="${opt}" ${isSubmitted ? 'disabled' : ''} ${currentSelected[idx] === opt ? 'checked' : ''}> ${opt}
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div style="text-align:center; margin-top:16px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                    ${!isSubmitted ? `
+                        <button class="btn btn-success" id="submitActiveBtn">✅ 提交并判卷</button>
+                        <button class="btn-outline" id="printActivePaperBtn">📥 打印学案版</button>
+                    ` : `
+                        <button class="btn-outline" id="downloadActivePaperBtn">📥 学案版</button>
+                        <button class="btn-outline" id="downloadAnswerBtn">📥 答案版</button>
+                    `}
+                </div>
+                ${isSubmitted && paper.details ? `<div class="result-detail">${renderResultDetails(paper.details)}</div>` : ''}
+            </div>
+        `;
+        if (!isSubmitted) {
+            for (let idx in currentSelected) {
+                const radio = document.querySelector(`input[name="q${idx}"][value="${currentSelected[idx]}"]`);
+                if (radio) radio.checked = true;
+            }
+            document.getElementById("submitActiveBtn").addEventListener("click", () => {
+                const selected = {};
+                for (let i = 0; i < paper.questions.length; i++) {
+                    const radios = document.querySelectorAll(`input[name="q${i}"]`);
+                    let val = null;
+                    for (let r of radios) if (r.checked) { val = r.value; break; }
+                    if (!val) { alert(`请完成第${i+1}题`); return; }
+                    selected[i] = val;
+                }
+                const result = submitPaper(nickname, paper.paperId, selected);
+                if (result.success) {
+                    const userData = getUserData(nickname);
+                    const updatedPaper = userData.papers.find(p => p.paperId === paper.paperId);
+                    currentDisplayPaper = updatedPaper;
+                    renderMain();
+                } else alert(result.msg);
+            });
+            document.getElementById("printActivePaperBtn").addEventListener("click", () => {
+                downloadPaperAsPDF(paper, nickname);
+            });
+        } else {
+            document.getElementById("downloadActivePaperBtn").addEventListener("click", () => downloadPaperAsPDF(paper, nickname));
+            document.getElementById("downloadAnswerBtn").addEventListener("click", () => downloadAnswerSheetAsPDF(paper, nickname));
+        }
+        if (!isSubmitted) {
+            for (let i = 0; i < paper.questions.length; i++) {
+                const radios = document.querySelectorAll(`input[name="q${i}"]`);
+                radios.forEach(r => {
+                    r.addEventListener("change", (e) => {
+                        currentSelected[i] = e.target.value;
+                    });
+                });
+            }
+        }
+    }
+
+    function renderResultDetails(details) {
+        let html = `<h4>📊 批改结果</h4>`;
+        for (let d of details) {
+            const statusIcon = d.isCorrect ? '✅' : '❌';
+            const statusClass = d.isCorrect ? 'correct-highlight' : 'wrong-highlight';
+            html += `
+                <div style="border-bottom:1px solid #ddd; margin-bottom:12px; padding-bottom:8px;">
+                    <strong>${d.index}. ${d.meaning}</strong><br>
+                    <span>你的答案: ${d.userChoice}</span><br>
+                    <span class="${statusClass}">${statusIcon} 正确答案: ${d.correctAnswer} (${d.correctMeaning})</span>
+                    <div class="option-meaning-list">
+                        ${d.optionsWithMeanings.map(opt => `<span class="option-meaning-item">${opt.word}: ${opt.meaning}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        return html;
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>]/g, m => m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;'));
+    }
+
+    renderLogin();
+</script>
+</body>
+</html>
